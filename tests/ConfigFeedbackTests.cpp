@@ -206,6 +206,9 @@ try
 	Require(Config::SaveOverrides() == Result::kSuccess && Read(custom).contains("keep = \"yes\"") &&
 				Read(base) == baseBefore && Config::Current()->labelMainMenu.empty(),
 		"valid save or unknown-key preservation regressed");
+	Require(Config::SaveOverrides() == Result::kSuccess && Config::SaveOverrides() == Result::kSuccess, "repeated save failed");
+	const auto repeated = Read(custom);
+	Require(repeated.find("# User overrides") == repeated.rfind("# User overrides"), "repeated saves duplicated the header");
 	Write(custom, "[broken");
 	Require(Config::SaveOverrides() == Result::kIOError && Read(custom) == "[broken", "malformed file was overwritten");
 	Write(custom, "");

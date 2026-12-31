@@ -85,7 +85,7 @@ namespace Config
 namespace
 {
 	inline constexpr auto kCustomPath = "Data/F4SE/Plugins/Fallout4RichPresenceCustom.toml"sv;
-	inline constexpr auto kCustomHeader = "# User overrides saved by Fallout4RichPresence.\n";
+	inline constexpr auto kCustomHeader = "# User overrides saved by Fallout4RichPresence."sv;
 
 	[[nodiscard]] constexpr std::size_t AssetIndex(Presence::Asset a_asset) noexcept
 	{
@@ -435,6 +435,9 @@ namespace Config
 					return SaveResult::kIOError;
 				}
 				output = result.unwrap();
+				// toml11 keeps the header as a comment, and each save writes it again
+				auto& comments = output.comments();
+				comments.erase(std::ranges::remove(comments, kCustomHeader).begin(), comments.end());
 			}
 
 			WriteOverride(output, iSamplingIntervalMs, "General"sv, "iSamplingIntervalMs"sv);
@@ -491,7 +494,7 @@ namespace Config
 				return SaveResult::kIOError;
 			}
 
-			file << kCustomHeader;
+			file << kCustomHeader << '\n';
 			if (!output.as_table().empty())
 			{
 				file << '\n'
