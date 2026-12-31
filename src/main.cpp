@@ -128,7 +128,7 @@ namespace
 
 		if (a_message->type == F4SE::MessagingInterface::kPostPostLoad)
 		{
-			Host::Connect();
+			Host::Connect(F4SE::GetRuntimeVersion());
 			return;
 		}
 

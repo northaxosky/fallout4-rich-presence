@@ -146,6 +146,7 @@ namespace Host
 			kClientIcon
 		};
 		std::array<dmui::SettingValue, static_cast<std::size_t>(SettingSlot::kCount)> g_savedValues{};
+		std::string                                                                   g_runtime;
 		Discord::Status                                                               g_status{};
 		std::vector<Game::Conflict>                                                   g_conflicts;
 		DMUI_Result                                                                   g_linkRowResult{ DMUI_RESULT_OK };
@@ -504,9 +505,8 @@ namespace Host
 			if (!healthPanel)
 				return true;
 
-			static const auto runtime = F4SE::GetRuntimeVersion().string();
 			dmui::ui::Text("%s: %s", Tr(g_text.pluginVersion), PLUGIN_VERSION);
-			dmui::ui::Text("%s: %s", Tr(g_text.gameRuntime), runtime.c_str());
+			dmui::ui::Text("%s: %s", Tr(g_text.gameRuntime), g_runtime.c_str());
 			dmui::ui::Text(
 				"%s: %llu",
 				Tr(g_text.markersCached),
@@ -1369,10 +1369,11 @@ namespace Host
 		g_conflicts = std::move(a_conflicts);
 	}
 
-	void Connect() noexcept
+	void Connect(const REL::Version& a_runtime) noexcept
 	{
 		try
 		{
+			g_runtime = a_runtime.string();
 			if (!g_client.Connect())
 			{
 				if (!g_client.HostPresent())

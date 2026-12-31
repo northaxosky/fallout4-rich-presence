@@ -178,3 +178,18 @@ target("ConfigFeedbackTests", function()
     add_includedirs("src")
     set_pcxxheader("src/pch.h")
 end)
+
+-- the menu without the game, for dmui-preview from the DearModdingUI releases
+target("RichPresencePreview", function()
+    set_kind("shared")
+    set_default(false)
+    add_deps("commonlibf4")
+    add_files("preview/Preview.cpp", "src/Host/*.cpp", "src/Config.cpp", "src/Presence/FormatTemplate.cpp")
+    add_includedirs("src")
+    set_pcxxheader("src/pch.h")
+    add_defines(
+        'PLUGIN_VERSION="' .. plugin_version .. '"',
+        "PLUGIN_VERSION_MAJOR=" .. plugin_version_major,
+        "PLUGIN_VERSION_MINOR=" .. plugin_version_minor
+    )
+end)
