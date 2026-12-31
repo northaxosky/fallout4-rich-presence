@@ -43,8 +43,8 @@ xmake config --mode=releasedbg --toolchain=msvc
 xmake build
 ```
 
-To see the in-game pages without the game, build `RichPresencePreview` and open its DLL with
-`dmui-preview.exe` from the [DearModdingUI releases](https://github.com/Dear-Modding-FO4/DearModdingUI/releases).
+Preview the in-game pages without the game with `dmui-preview.exe` from the
+[DearModdingUI releases](https://github.com/Dear-Modding-FO4/DearModdingUI/releases).
 Copy `data\Interface` and `data\F4SE` into the preview's `Data` folder first, and run it from the
 preview's own folder, because settings are read from and saved to `Data` there.
 

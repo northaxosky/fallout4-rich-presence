@@ -78,7 +78,7 @@ namespace Host::SettingsPage
 			return { .maxBytes = static_cast<std::uint32_t>(Presence::kFormatTemplateSourceLimit), .styler = &StyleTokens };
 		}
 
-		// declares the fields and draws them with the feedback Config keeps per setting
+		// PlaceAll takes no options, so each row is placed with its feedback
 		class Form
 		{
 		public:
@@ -233,7 +233,7 @@ namespace Host::SettingsPage
 				AddGroup({ .id = "assets", .title = "$RichPresence_Group_assets", .icon = "images" });
 				Toggle("bMarkerArtwork", Config::bMarkerArtwork, While(Config::bShowLocation));
 				Toggle("bStateBadge", Config::bStateBadge);
-				// it also bounds the interior location fallback, so artwork alone does not gate it
+				// also bounds the interior location fallback, so artwork does not gate it
 				Number("iMarkerMaxDistance", Config::iMarkerMaxDistance, { .min = Config::kMinimumMarkerMaxDistance, .max = Config::kMaximumMarkerMaxDistance, .unit = " units", .clamp = true }, While(Config::bShowLocation));
 				Text("sAssetDefault", Config::sAssetDefault, key);
 				Text("sAssetMainMenu", Config::sAssetMainMenu, key);
