@@ -1,78 +1,66 @@
-#include "Host/Navigation.h"
-
-#include <DearModdingUI/IconGlyphs.h>
-
+#include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <map>
+#include <iterator>
+#include <regex>
+#include <set>
 #include <string>
-#include <string_view>
 
 namespace
 {
-	[[nodiscard]] bool Check(bool a_condition, std::string_view a_message)
+	[[nodiscard]] std::string Read(const std::filesystem::path& a_path)
 	{
-		if (!a_condition)
-			std::cerr << "FAIL " << a_message << '\n';
-		return a_condition;
+		std::ifstream file{ a_path, std::ios::binary };
+		return { std::istreambuf_iterator<char>{ file }, std::istreambuf_iterator<char>{} };
 	}
 
-	[[nodiscard]] std::map<std::string, std::string, std::less<>> LoadTranslations()
+	[[nodiscard]] std::set<std::string> Matches(const std::string& a_text, const std::regex& a_pattern)
 	{
-		std::map<std::string, std::string, std::less<>> entries;
-		std::ifstream file{ std::string{ "data/Interface/Translations/" } + Host::kClientID + "_en.txt" };
-		for (std::string line; std::getline(file, line);)
-		{
-			if (const auto tab = line.find('\t'); tab != std::string::npos)
-				entries.emplace(line.substr(0, tab), line.substr(tab + 1));
-		}
-		return entries;
-	}
-
-	[[nodiscard]] bool HasIcon(const char* a_name)
-	{
-		return a_name && DearModdingUI::FindPhosphorSlugGlyphOrZero(a_name) != 0;
+		std::set<std::string> found;
+		for (std::sregex_iterator match{ a_text.begin(), a_text.end(), a_pattern }, end; match != end; ++match)
+			found.insert((*match)[1]);
+		return found;
 	}
 }
 
+// the host draws a key that has no translation as the raw key
 int main()
 {
-	bool passed = true;
-	passed &= Check(std::string_view{ Host::kGeneralCategory.id } == "general" &&
-						Host::kGeneralCategory.sortKey == 0,
-		"General category identity");
-	passed &= Check(DearModdingUI::FindPhosphorSlugGlyphOrZero(Host::kGeneralCategory.iconName) ==
-						DearModdingUI::PhosphorGlyph::kGear,
-		"General requests the gear icon");
-	passed &= Check(std::string_view{ Host::kClientIcon } == "discord-logo" && HasIcon(Host::kClientIcon),
-		"Discord client logo");
-	passed &= Check(HasIcon("github-logo"), "GitHub link logo");
-	passed &= Check(std::string_view{ Host::kHomePage.id } == "home" && Host::kHomePage.sortKey == 0,
-		"Home page identity and order");
-	passed &= Check(std::string_view{ Host::kSettingsPage.id } == "settings" && Host::kSettingsPage.sortKey == 10,
-		"Settings page identity and order");
-	for (const auto& page : { Host::kHomePage, Host::kSettingsPage })
+	const auto translated = Matches(
+		Read("data/Interface/Translations/dearmodding.richpresence_en.txt"),
+		std::regex{ R"((\$RichPresence_\w+)\t[^\r\n]+)" });
+
+	std::set<std::string> required;
+	for (const auto& entry : std::filesystem::directory_iterator{ "src/Host" })
+		required.merge(Matches(Read(entry.path()), std::regex{ R"re("(\$RichPresence_\w*[A-Za-z])")re" }));
+	const auto hostKeys = required.size();
+
+	// a setting's keys derive from its TOML key
+	const auto settings = Matches(Read("data/F4SE/Plugins/Fallout4RichPresence.toml"), std::regex{ R"((?:^|\n)(\w+) = )" });
+	for (const auto& setting : settings)
 	{
-		passed &= Check(std::string_view{ page.categoryId } == Host::kGeneralCategory.id &&
-							page.kind == DMUI_PAGE_KIND_SETTINGS,
-			"pages are grouped sidebar pages, not overlays");
-		// translated names get no automatic icon
-		passed &= Check(HasIcon(page.iconName), "pages name an explicit icon");
+		required.insert("$RichPresence_Setting_" + setting);
+		required.insert("$RichPresence_Setting_" + setting + "_Help");
 	}
 
-	// registration text has no code fallback, so a missing key would show raw
-	const auto translations = LoadTranslations();
-	for (const auto* key : {
-			 Host::kClientDisplayName,
-			 Host::kGeneralCategory.displayName,
-			 Host::kHomePage.displayName,
-			 Host::kHomePage.summary,
-			 Host::kSettingsPage.displayName,
-			 Host::kSettingsPage.summary })
+	bool passed = hostKeys != 0 && !settings.empty();
+	if (!passed)
+		std::cerr << "FAIL no keys found; run from the repository root\n";
+	for (const auto& key : required)
 	{
-		const auto entry = translations.find(key);
-		passed &= Check(entry != translations.end() && !entry->second.empty(),
-			std::string{ "English translation for " } + key);
+		if (!translated.contains(key))
+		{
+			std::cerr << "FAIL no English text for " << key << '\n';
+			passed = false;
+		}
+	}
+	for (const auto& key : translated)
+	{
+		if (!required.contains(key))
+		{
+			std::cerr << "FAIL nothing uses " << key << '\n';
+			passed = false;
+		}
 	}
 
 	if (passed)

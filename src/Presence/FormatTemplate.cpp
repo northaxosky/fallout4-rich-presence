@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -14,52 +15,6 @@
 namespace
 {
 	using namespace Presence::Utf8Text;
-
-	[[nodiscard]] std::expected<Presence::FormatToken, Presence::FormatTemplateError> ParseToken(std::string_view a_token, std::size_t a_position)
-	{
-		using Presence::FormatToken;
-
-		if (a_token == "name")
-		{
-			return FormatToken::kName;
-		}
-		if (a_token == "level")
-		{
-			return FormatToken::kLevel;
-		}
-		if (a_token == "quest")
-		{
-			return FormatToken::kQuest;
-		}
-		if (a_token == "objective")
-		{
-			return FormatToken::kObjective;
-		}
-		if (a_token == "location")
-		{
-			return FormatToken::kLocation;
-		}
-		if (a_token == "worldspace")
-		{
-			return FormatToken::kWorldspace;
-		}
-		if (a_token == "state")
-		{
-			return FormatToken::kState;
-		}
-		if (a_token == "target")
-		{
-			return FormatToken::kTarget;
-		}
-		if (a_token == "activity")
-		{
-			return FormatToken::kActivity;
-		}
-
-		return std::unexpected(Presence::FormatTemplateError{
-			.position = a_position,
-			.message = "unknown token {" + std::string{ a_token } + "}" });
-	}
 
 	[[nodiscard]] std::string_view ResolveToken(Presence::FormatToken a_token, const Presence::FormatValues& a_values) noexcept
 	{
@@ -92,6 +47,48 @@ namespace
 
 namespace Presence
 {
+	std::optional<FormatToken> FindFormatToken(std::string_view a_name) noexcept
+	{
+		if (a_name == "name")
+		{
+			return FormatToken::kName;
+		}
+		if (a_name == "level")
+		{
+			return FormatToken::kLevel;
+		}
+		if (a_name == "quest")
+		{
+			return FormatToken::kQuest;
+		}
+		if (a_name == "objective")
+		{
+			return FormatToken::kObjective;
+		}
+		if (a_name == "location")
+		{
+			return FormatToken::kLocation;
+		}
+		if (a_name == "worldspace")
+		{
+			return FormatToken::kWorldspace;
+		}
+		if (a_name == "state")
+		{
+			return FormatToken::kState;
+		}
+		if (a_name == "target")
+		{
+			return FormatToken::kTarget;
+		}
+		if (a_name == "activity")
+		{
+			return FormatToken::kActivity;
+		}
+
+		return std::nullopt;
+	}
+
 	FormatTemplate::FormatTemplate(std::vector<Segment> a_segments, bool a_hasTokens) :
 		segments_(std::move(a_segments)),
 		hasTokens_(a_hasTokens)
@@ -159,10 +156,12 @@ namespace Presence
 					.message = "nested opening brace" });
 			}
 
-			auto token = ParseToken(tokenText, position);
+			const auto token = FindFormatToken(tokenText);
 			if (!token)
 			{
-				return std::unexpected(std::move(token.error()));
+				return std::unexpected(FormatTemplateError{
+					.position = position,
+					.message = "unknown token {" + std::string{ tokenText } + "}" });
 			}
 			segments.push_back(Segment{
 				.kind = SegmentKind::kToken,

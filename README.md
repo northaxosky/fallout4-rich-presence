@@ -13,7 +13,7 @@ Requires [F4SE](https://f4se.silverlock.org/) and the matching
 Supported runtimes: **1.10.163, 1.10.984, 1.11.221, 1.11.240**.
 
 [DearModdingUI](https://github.com/Dear-Modding-FO4/DearModdingUI) is optional for in-game
-Home and Settings pages. Requires a host using DearModdingUI ABI 2.
+Home and Settings pages. The pages require DearModdingUI 0.3.0 or newer (ABI 3).
 Discord presence works without it.
 
 ## Configure
@@ -25,7 +25,8 @@ Edit settings in DearModdingUI under **Rich Presence → General → Settings**,
 `Data\F4SE\Plugins\Fallout4RichPresenceCustom.toml`. Omitted values inherit the
 [installed preset](data/F4SE/Plugins/Fallout4RichPresence.toml).
 
-Valid edits apply live; **Apply** saves them. Invalid drafts retain the last valid value.
+Valid edits apply live and save when the edit ends. Invalid drafts are not saved and retain the
+last valid value.
 Changing `sApplicationID` requires a restart. Keep custom overrides in a separate mod if your
 mod manager replaces entire folders on reinstall.
 
@@ -42,8 +43,18 @@ xmake config --mode=releasedbg --toolchain=msvc
 xmake build
 ```
 
+To see the in-game pages without the game, build `RichPresencePreview` and open its DLL with
+`dmui-preview.exe` from the [DearModdingUI releases](https://github.com/Dear-Modding-FO4/DearModdingUI/releases).
+Copy `data\Interface` and `data\F4SE` into the preview's `Data` folder first, and run it from the
+preview's own folder, because settings are read from and saved to `Data` there.
+
+```powershell
+xmake build RichPresencePreview
+.\dmui-preview.exe <repository>\build\windows\x64\releasedbg\RichPresencePreview.dll --language en
+```
+
 Push a `vX.Y.Z` tag matching the version in `xmake.lua`. GitHub Actions builds the DLL/PDB,
-runs all six test suites, and attaches the FOMOD ZIP to a GitHub Release.
+runs all seven test suites, and attaches the FOMOD ZIP to a GitHub Release.
 Branch and pull-request builds produce Actions artifacts without publishing releases.
 
 [GPL-3.0](LICENSE).

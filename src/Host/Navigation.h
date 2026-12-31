@@ -5,32 +5,29 @@
 namespace Host
 {
 	inline constexpr auto kClientID = "dearmodding.richpresence";
-	inline constexpr auto kClientDisplayName = "$RichPresence_ClientName";
-	inline constexpr auto kClientIcon = "discord-logo";
 
 	// translated names skip automatic icon guessing, so every entry names its icon
-	inline constexpr dmui::CategoryDescriptor kGeneralCategory{
+	inline constexpr dmui::CategoryInfo kGeneralCategory{
 		.id = "general",
-		.displayName = "$RichPresence_CategoryGeneral",
-		.sortKey = 0,
-		.iconName = "gear"
+		.name = "$RichPresence_CategoryGeneral",
+		.icon = "gear"
 	};
 
-	inline constexpr dmui::PageDescriptor kHomePage{
+	inline constexpr dmui::PageInfo kHomePage{
 		.id = "home",
-		.displayName = "$RichPresence_PageHome",
-		.categoryId = kGeneralCategory.id,
+		.name = "$RichPresence_PageHome",
+		.category = kGeneralCategory.id,
 		.summary = "$RichPresence_PageHomeSummary",
-		.sortKey = 0,
-		.iconName = "house"
+		.icon = "house",
+		.sortKey = 0
 	};
 
-	inline constexpr dmui::PageDescriptor kSettingsPage{
+	inline constexpr dmui::PageInfo kSettingsPage{
 		.id = "settings",
-		.displayName = "$RichPresence_PageSettings",
-		.categoryId = kGeneralCategory.id,
+		.name = "$RichPresence_PageSettings",
+		.category = kGeneralCategory.id,
 		.summary = "$RichPresence_PageSettingsSummary",
-		.sortKey = 10,
-		.iconName = "sliders-horizontal"
+		.icon = "sliders-horizontal",
+		.sortKey = 10
 	};
 }

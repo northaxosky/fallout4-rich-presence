@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -23,6 +24,8 @@ namespace Presence
 		kTarget,
 		kActivity
 	};
+
+	[[nodiscard]] std::optional<FormatToken> FindFormatToken(std::string_view a_name) noexcept;
 
 	struct FormatValues
 	{

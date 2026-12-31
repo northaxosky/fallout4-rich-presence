@@ -156,12 +156,16 @@ try
 					feedback->message.size() <= DMUI_FIELD_FEEDBACK_MAX_MESSAGE_BYTES,
 			"Unicode feedback was truncated");
 	}
-	const auto customBefore = Read(custom);
 	const auto baseBefore = Read(base);
+	Write(custom, "[Unknown]\nkeep = \"yes\"\n[Format]\nsDetails = \"{level}\"\n");
 	Require(log.str().empty(), "quiet editing logged");
-	Require(Config::SaveOverrides() == Result::kInvalidDraft &&
-				Read(custom) == customBefore && Read(base) == baseBefore,
-		"invalid draft changed persisted files");
+	Require(Config::SaveOverrides() == Result::kSkippedInvalid && Read(base) == baseBefore,
+		"invalid drafts were not reported");
+	const auto partial = Read(custom);
+	Require(partial.contains("bShowQuest = false") && partial.contains("keep = \"yes\""),
+		"an invalid draft blocked saving a valid setting");
+	Require(partial.contains("sDetails = \"{level}\"") && !partial.contains("Bad-Key"),
+		"an invalid draft replaced the saved override");
 	Config::Rebuild(Config::Validation::kStrict);
 	Require(!Config::HasBlockingFeedback() &&
 				Config::sDetails.GetValue() == Config::sDetails.GetValueDefault() &&
@@ -181,7 +185,7 @@ try
 					Config::Current()->irradiatedPercent == valid->irradiatedPercent &&
 					Config::Current()->markerMaxDistance == valid->markerMaxDistance,
 			"invalid numeric draft replaced runtime state");
-		Require(Config::SaveOverrides() == Result::kInvalidDraft, "numeric warning did not block saving");
+		Require(Config::SaveOverrides() == Result::kSkippedInvalid, "numeric warning was not reported");
 		Config::Rebuild(Config::Validation::kStrict);
 		Require(!Config::GetFeedback(*setting), "numeric strict fallback left stale feedback");
 	}

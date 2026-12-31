@@ -66,7 +66,8 @@ namespace Config
 	enum class SaveResult : std::uint8_t
 	{
 		kSuccess,
-		kInvalidDraft,
+		// everything else was written; invalid drafts kept their saved override
+		kSkippedInvalid,
 		kIOError
 	};
 

@@ -163,10 +163,8 @@ end)
 target("HostPageTests", function()
     set_kind("binary")
     set_default(false)
-    add_deps("commonlibf4")
     add_files("tests/HostPageTests.cpp")
-    add_includedirs("src")
-    -- reads the shipped translation file by its repository path
+    -- reads the host sources and shipped data by their repository paths
     set_rundir("$(projectdir)")
 end)
 

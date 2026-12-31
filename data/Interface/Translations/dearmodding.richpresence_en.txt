@@ -3,9 +3,10 @@ $RichPresence_CategoryGeneral	General
 $RichPresence_PageHome	Home
 $RichPresence_PageHomeSummary	Connection state and the latest generated presence.
 $RichPresence_PageSettings	Settings
-$RichPresence_PageSettingsSummary	Configure Discord Rich Presence and inspect its connection.
+$RichPresence_PageSettingsSummary	Configure Discord Rich Presence.
 $RichPresence_WelcomeTitle	Fallout 4 Rich Presence
 $RichPresence_WelcomeBody	Publishes your current Fallout 4 activity to Discord. Use the pages on the left to configure what is shared and how the card appears.
+$RichPresence_About	About
 $RichPresence_PluginVersion	Plugin version
 $RichPresence_GameRuntime	Fallout 4 runtime
 $RichPresence_MarkersCached	Map markers cached
@@ -14,6 +15,8 @@ $RichPresence_HealthFailed	Health: Discord needs attention because the connectio
 $RichPresence_HealthConflict	Health: Discord needs attention because another presence plugin was detected.
 $RichPresence_HealthConnected	Health: Discord is connected and no plugin conflicts were detected.
 $RichPresence_HealthWaiting	Health: Waiting for Discord to connect.
+$RichPresence_OpenPrivacy	Privacy settings
+$RichPresence_OpenApplicationID	Application ID
 $RichPresence_LivePresence	Live presence
 $RichPresence_FieldDetails	Details
 $RichPresence_FieldState	State
@@ -34,10 +37,9 @@ $RichPresence_StateDisabled	Disabled
 $RichPresence_StateConnecting	Connecting
 $RichPresence_StateConnected	Connected
 $RichPresence_StateFailed	Failed
-$RichPresence_StateUnknown	Unknown
 $RichPresence_QuickLinks	Quick Links
 $RichPresence_GitHubNote	Open the Fallout 4 Rich Presence project in your browser.
-$RichPresence_LinksFailed	Project links failed. See Fallout4RichPresence.log for details.
+$RichPresence_LinksFailed	The link could not be opened.
 $RichPresence_Faq	FAQ
 $RichPresence_FaqBlankImage	Why is one of my images blank?
 $RichPresence_FaqBlankImageAnswer	The image key has not been uploaded to the Discord application, or the key was typed incorrectly. Keys are 1-32 lowercase letters, digits, and underscores.
@@ -47,9 +49,8 @@ $RichPresence_FaqRuntimes	Which Fallout 4 runtimes are supported?
 $RichPresence_FaqRuntimesAnswer	One DLL supports 1.10.163, 1.10.984, 1.11.221, and 1.11.240.
 $RichPresence_FaqStorage	Where are my settings stored?
 $RichPresence_FaqStorageAnswer	Data/F4SE/Plugins/Fallout4RichPresence.toml is the installed preset. Put personal overrides in Fallout4RichPresenceCustom.toml beside it so they survive reinstalling.
-$RichPresence_FaqFailed	FAQ unavailable. See Fallout4RichPresence.log for details.
 $RichPresence_SettingsSaved	Settings saved.
-$RichPresence_SettingsInvalid	Fix invalid settings before saving.
+$RichPresence_SettingsInvalid	Settings saved, except the ones marked invalid.
 $RichPresence_SettingsSaveFailed	Settings could not be saved. See Fallout4RichPresence.log for details.
 $RichPresence_Group_general	General
 $RichPresence_Group_privacy	Privacy
@@ -57,7 +58,6 @@ $RichPresence_Group_format	Format
 $RichPresence_Group_assets	Assets
 $RichPresence_Group_labels	Labels
 $RichPresence_Group_discord	Discord
-$RichPresence_Group_status	Status
 $RichPresence_Setting_iSamplingIntervalMs	Sampling interval
 $RichPresence_Setting_iSamplingIntervalMs_Help	Milliseconds between game-state samples.
 $RichPresence_Setting_iIrradiatedPercent	Irradiated threshold
@@ -146,10 +146,9 @@ $RichPresence_Setting_sLabelDialogue	Dialogue
 $RichPresence_Setting_sLabelDialogue_Help	Dialogue activity.
 $RichPresence_Setting_sApplicationID	Application ID
 $RichPresence_Setting_sApplicationID_Help	Discord application ID. Restart Fallout 4 to use a changed value.
-$RichPresence_Setting_connectionState	Connection
-$RichPresence_Setting_pipeIndex	Pipe
-$RichPresence_Setting_sentCount	Activities sent
-$RichPresence_Setting_lastError	Last error
-$RichPresence_Setting_pluginConflict	Plugin conflict
 $RichPresence_Note_Storage	Changes are written to Fallout4RichPresenceCustom.toml so they survive reinstalling the mod.
+$RichPresence_ResetAll	Reset all settings
+$RichPresence_ResetTitle	Reset all settings?
+$RichPresence_ResetAccept	Reset
+$RichPresence_ResetCancel	Cancel
 $RichPresence_ResetTooltip	Restore every setting to the installed preset and save it.

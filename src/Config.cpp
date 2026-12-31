@@ -236,6 +236,11 @@ namespace
 	template <class T>
 	void WriteOverride(toml::value& a_output, REX::TTomlSetting<T>& a_setting, std::string_view a_section, std::string_view a_key)
 	{
+		if (const auto* const feedback = Config::GetFeedback(a_setting); feedback && feedback->blocksSave)
+		{
+			return;
+		}
+
 		if (a_setting.GetValue() != a_setting.GetValueDefault())
 		{
 			a_setting.Save(&a_output);
@@ -418,11 +423,6 @@ namespace Config
 		try
 		{
 			Rebuild(Validation::kQuiet);
-			if (HasBlockingFeedback())
-			{
-				LogSaveError("fix invalid settings before saving"sv);
-				return SaveResult::kInvalidDraft;
-			}
 
 			// toml11 default-constructs to an empty (non-table) value whose as_table() throws
 			toml::value output{ toml::table{} };
@@ -503,7 +503,7 @@ namespace Config
 				LogSaveError("the write did not complete"sv);
 				return SaveResult::kIOError;
 			}
-			return SaveResult::kSuccess;
+			return HasBlockingFeedback() ? SaveResult::kSkippedInvalid : SaveResult::kSuccess;
 		}
 		catch (const std::exception& a_exception)
 		{
